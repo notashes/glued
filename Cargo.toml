@@ -1,0 +1,53 @@
+[package]
+name = "glued"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.86"
+
+[features]
+default = ["tracing", "cache"]
+tracing = ["dep:tracing", "dep:tracing-subscriber"]
+cache = ["dep:moka"]
+
+[dependencies]
+# Delta Lake - using latest compatible version with S3 support
+deltalake = { version = "0.28", features = ["datafusion", "s3"] }
+
+# DataFusion - must match deltalake's version (0.28 uses datafusion 49)
+datafusion = "49.0"
+
+# AWS SDK - versions compatible with deltalake 0.28
+aws-config = { version = "1.1", default-features = false, features = [
+    "behavior-version-latest",
+    "rt-tokio",
+    "credentials-process",
+] }
+aws-sdk-glue = "1.73"
+
+# Async runtime
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "fs"] }
+async-trait = "0.1"
+
+# CLI
+clap = { version = "4.0", features = ["derive"] }
+
+# Utilities
+chrono = "0.4"
+num_cpus = "1.16"
+thiserror = "2.0"
+parking_lot = "0.12"
+anyhow = "1.0"
+
+# Tracing (optional)
+tracing = { version = "0.1", optional = true }
+tracing-subscriber = { version = "0.3", optional = true, features = ["env-filter", "fmt"] }
+
+# Caching (optional)
+moka = { version = "0.12", features = ["future"], optional = true }
+
+# Arrow (must match deltalake's version)
+arrow-schema = "53.0"
+
+[[bin]]
+name = "sql-runner"
+path = "src/bin/main.rs"
